@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campeonato Internacional de Vôlei</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: #f1f5f9;
+}
+
+header {
+    background: #17243a;
+    padding: 28px 20px;
+    text-align: center;
+    border-bottom: 3px solid #f59e0b;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+header p { color: #aab8ca; }
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 20px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+button, select {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tab {
+    background: #26364e;
+    color: white;
+}
+
+.tab.active {
+    background: #f59e0b;
+    color: #111827;
+}
+
+.section {
+    display: none;
+}
+
+.section.active { display: block; }
+
+.card {
+    background: #1b293e;
+    border: 1px solid #34445b;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+h2 { color: #fbbf24; }
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    background: #26364e;
+    color: #fbbf24;
+}
+
+th, td {
+    padding: 12px 9px;
+    border-bottom: 1px solid #34445b;
+    text-align: center;
+}
+
+td.team {
+    text-align: left;
+    font-weight: bold;
+}
+
+tr.qualified {
+    background: rgba(34,197,94,.12);
+}
+
+tr.cut {
+    border-bottom: 2px dashed #ef4444;
+}
+
+select {
+    background: #26364e;
+    color: white;
+}
+
+.round-buttons {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.round-btn {
+    background: #26364e;
+    color: white;
+}
+
+.round-btn.active {
+    background: #f59e0b;
+    color: #111827;
+}
+
+.match {
+    background: #26364e;
+    border-radius: 9px;
+    padding: 16px;
+    margin: 12px 0;
+}
+
+.match-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: #fbbf24;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+.team-row {
+    display: grid;
+    grid-template-columns: 1fr repeat(5, 55px);
+    gap: 6px;
+    align-items: center;
+    margin: 8px 0;
+}
+
+.team-name { font-weight: bold; }
+
+input[type=number] {
+    width: 100%;
+    min-width: 0;
+    background: #101827;
+    color: white;
+    border: 1px solid #52627a;
+    border-radius: 5px;
+    padding: 9px 3px;
+    text-align: center;
+}
+
+input:disabled { opacity: .3; }
+
+.match-result {
+    color: #86efac;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.muted {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.primary {
+    background: #f59e0b;
+    color: #111827;
+}
+
+.secondary {
+    background: #334155;
+    color: white;
+}
+
+.bracket {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.bracket-column {
+    background: #26364e;
+    padding: 14px;
+    border-radius: 9px;
+}
+
+.bracket-match {
+    padding: 12px;
+    border: 1px solid #52627a;
+    border-radius: 7px;
+    margin: 10px 0;
+}
+
+.bracket-match input {
+    width: 45px;
+}
+
+.champion {
+    background: #f59e0b;
+    color: #111827;
+    padding: 18px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+}
+
+@media(max-width:700px) {
+    .team-row {
+        grid-template-columns: 1fr repeat(5, 38px);
+        font-size: 12px;
+    }
+    .bracket { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏐 CAMPEONATO INTERNACIONAL</h1>
+    <p>20 rodadas • Pontos corridos • Mata-mata</p>
+</header>
+
+<div class="container">
+
+<div class="tabs">
+    <button class="tab active" onclick="showTab('classificacao',this)">Classificação</button>
+    <button class="tab" onclick="showTab('jogos',this)">Jogos e resultados</button>
+    <button class="tab" onclick="showTab('mata',this)">Mata-mata</button>
+</div>
+
+<section id="classificacao" class="section active">
+    <div class="card">
+        <h2>Classificação geral</h2>
+        <p class="muted">
+            Cada set vencido vale 1 ponto. Os 8 primeiros avançam
+            às quartas de final após a 20ª rodada.
+        </p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Equipe</th>
+                        <th>J</th>
+                        <th>V</th>
+                        <th>D</th>
+                        <th>Sets +</th>
+                        <th>Sets -</th>
+                        <th>Saldo</th>
+                        <th>Pts</th>
+                    </tr>
+                </thead>
+                <tbody id="standings"></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Critérios de classificação</h2>
+        <p>1. Total de sets vencidos (pontos).</p>
+        <p>2. Saldo de sets.</p>
+        <p>3. Saldo de pontos marcados.</p>
+        <p>4. Total de vitórias.</p>
+    </div>
+</section>
+
+<section id="jogos" class="section">
+    <div class="card">
+        <h2>Rodadas do campeonato</h2>
+        <p class="muted">Selecione uma rodada e preencha os pontos de cada set.</p>
+        <div id="roundButtons" class="round-buttons"></div>
+        <h3 id="roundTitle"></h3>
+        <div id="matches"></div>
+    </div>
+</section>
+
+<section id="mata" class="section">
+    <div class="card">
+        <h2>Fase eliminatória</h2>
+        <p class="muted">
+            Os 8 melhores da classificação avançam. As partidas
+            são melhor de 5 sets. Informe o placar dos sets para
+            definir os vencedores.
+        </p>
+        <div id="bracket"></div>
+    </div>
+</section>
+
+<div class="card">
+    <button class="secondary" onclick="exportData()">Exportar resultados</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">Importar resultados</button>
+    <input id="importFile" type="file" accept=".json" hidden onchange="importData(event)">
+    <button class="secondary" onclick="resetAll()">Zerar campeonato</button>
+    <p class="muted">Os resultados ficam salvos automaticamente neste navegador.</p>
+</div>
+
+</div>
+
+<script>
+const teams = [
+    "Sir Face Perugia",
+    "Terentino",
+    "Modena",
+    "Lube",
+    "Verona",
+    "Osaka Blueton",
+    "Sunbirds",
+    "Panthers",
+    "Wolfdogs",
+    "Stings",
+    "Millano",
+    "Sendai Waves",
+    "Roma",
+    "Kyoto",
+    "Rookies",
+    "Flowstate"
+];
+
+let round = 1;
+
+let scores = {};
+let knockoutScores = {};
+
+try {
+    scores = JSON.parse(localStorage.getItem("volleyScores")) || {};
+    knockoutScores = JSON.parse(localStorage.getItem("volleyKnockout")) || {};
+} catch(e) {
+    scores = {};
+    knockoutScores = {};
+}
+
+// Geração de 20 rodadas.
+// As primeiras 15 rodadas são pontos corridos sem repetição.
+// As rodadas 16 a 20 repetem as primeiras cinco.
+
+function generateSchedule() {
+    let list = [...teams];
+    let rounds = [];
+
+    for(let r=0; r<15; r++) {
+        let games = [];
+
+        for(let i=0; i<8; i++) {
+            games.push([list[i],list[15-i]]);
+        }
+
+        rounds.push(games);
+
+        let last = list.pop();
+        list.splice(1,0,last);
+    }
+
+    for(let r=0; r<5; r++) {
+        rounds.push(rounds[r].map(game => [...game].reverse()));
+    }
+
+    return rounds;
+}
+
+const schedule = generateSchedule();
+
+function showTab(id,button) {
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    button.classList.add("active");
+    if(id==="mata") renderBracket();
+}
+
+function gameId(r,g) {
+    return "r"+r+"g"+g;
+}
+
+function getGameScore(r,g) {
+    return scores[gameId(r,g)] || Array.from({length:5},()=>["",""]);
+}
+
+function calculateMatch(result) {
+    let setsA=0, setsB=0, ptsA=0, ptsB=0;
+    let played=0;
+
+    result.forEach(([a,b])=>{
+        if(a==="" || b==="" || Number(a)===Number(b)) return;
+        let x=Number(a), y=Number(b);
+        if(!Number.isFinite(x)||!Number.isFinite(y)) return;
+        if(x<0||y<0) return;
+
+        if(x>y) setsA++;
+        else setsB++;
+
+        ptsA+=x;
+        ptsB+=y;
+        played++;
+    });
+
+    return {setsA,setsB,ptsA,ptsB,played};
+}
+
+function saveScore(r,g,set,side,value) {
+    let id=gameId(r,g);
+    if(!scores[id]) scores[id]=Array.from({length:5},()=>["",""]);
+
+    if(value==="" || (Number(value)>=0 && Number.isFinite(Number(value)))) {
+        scores[id][set][side]=value;
+    }
+
+    localStorage.setItem("volleyScores",JSON.stringify(scores));
+
+    renderMatches();
+    renderStandings();
+}
+
+function renderRounds() {
+    let html="";
+    for(let i=1;i<=20;i++) {
+        html+=`<button class="round-btn ${i===round?'active':''}"
+        onclick="round=${i};renderRounds();renderMatches()">
+        ${i}ª</button>`;
+    }
+    document.getElementById("roundButtons").innerHTML=html;
+}
+
+function renderMatches() {
+    document.getElementById("roundTitle").textContent="RODADA "+round;
+
+    let html="";
+
+    schedule[round-1].forEach((game,g)=>{
+        let [a,b]=game;
+        let result=getGameScore(round,g);
+        let stats=calculateMatch(result);
+
+        html+=`
+        <div class="match">
+            <div class="match-title">
+                <span>${a} × ${b}</span>
+                <span>${stats.setsA} - ${stats.setsB}</span>
+            </div>
+
+            <div class="team-row">
+                <span class="team-name">${a}</span>
+                ${[0,1,2,3,4].map(s=>`
+                <input type="number" min="0"
+                aria-label="${a}, set ${s+1}"
+                placeholder="${s+1}"
+                value="${result[s][0]}"
+                oninput="saveScore(${round},${g},${s},0,this.value)">
+                `).join("")}
+            </div>
+
+            <div class="team-row">
+                <span class="team-name">${b}</span>
+                ${[0,1,2,3,4].map(s=>`
+                <input type="number" min="0"
+                aria-label="${b}, set ${s+1}"
+                placeholder="${s+1}"
+                value="${result[s][1]}"
+                oninput="saveScore(${round},${g},${s},1,this.value)">
+                `).join("")}
+            </div>
+
+            <div class="match-result">
+                ${stats.played ? stats.setsA+" × "+stats.setsB+" sets disputados" : "Aguardando resultado"}
+                ${stats.setsA>=3 || stats.setsB>=3 ?
+                " — Partida encerrada" : ""}
+            </div>
+        </div>`;
+    });
+
+    document.getElementById("matches").innerHTML=html;
+}
+
+function calculateStandings() {
+    let table={};
+
+    teams.forEach(t=>{
+        table[t]={
+            name:t, played:0, wins:0, losses:0,
+            setsFor:0, setsAgainst:0,
+            pointsFor:0, pointsAgainst:0,
+            points:0
+        };
+    });
+
+    schedule.forEach((games,r)=>{
+        games.forEach((game,g)=>{
+            let [a,b]=game;
+            let s=getGameScore(r+1,g);
+            let result=calculateMatch(s);
+
+            // Uma partida só é contabilizada quando
+            // um dos times alcança três sets.
+            if(result.setsA<3 && result.setsB<3) return;
+
+            let A=table[a], B=table[b];
+
+            A.played++;
+            B.played++;
+
+            A.setsFor+=result.setsA;
+            A.setsAgainst+=result.setsB;
+            B.setsFor+=result.setsB;
+            B.setsAgainst+=result.setsA;
+
+            A.pointsFor+=result.ptsA;
+            A.pointsAgainst+=result.ptsB;
+            B.pointsFor+=result.ptsB;
+            B.pointsAgainst+=result.ptsA;
+
+            // Cada set vencido vale um ponto.
+            A.points+=result.setsA;
+            B.points+=result.setsB;
+
+            if(result.setsA>result.setsB) {
+                A.wins++;
+                B.losses++;
+            } else {
+                B.wins++;
+                A.losses++;
+            }
+        });
+    });
+
+    return Object.values(table).sort((a,b)=>
+        b.points-a.points ||
+        (b.setsFor-b.setsAgainst)-(a.setsFor-a.setsAgainst) ||
+        (b.pointsFor-b.pointsAgainst)-(a.pointsFor-a.pointsAgainst) ||
+        b.wins-a.wins
+    );
+}
+
+function renderStandings() {
+    let table=calculateStandings();
+
+    document.getElementById("standings").innerHTML=table.map((t,i)=>`
+    <tr class="${i<8?'qualified':'cut'}">
+        <td>${i+1}º</td>
+        <td class="team">${t.name}</td>
+        <td>${t.played}</td>
+        <td>${t.wins}</td>
+        <td>${t.losses}</td>
+        <td>${t.setsFor}</td>
+        <td>${t.setsAgainst}</td>
+        <td>${t.setsFor-t.setsAgainst}</td>
+        <td><strong>${t.points}</strong></td>
+    </tr>`).join("");
+}
+
+// MATA-MATA
+
+const knockoutNames = [
+    "Quartas de final",
+    "Semifinais",
+    "Final"
+];
+
+function knockoutId(round,match) {
+    return "k"+round+"m"+match;
+}
+
+function getKnockoutResult(r,m) {
+    return knockoutScores[knockoutId(r,m)] ||
+        Array.from({length:5},()=>["",""]);
+}
+
+function getKnockoutWinner(r,m) {
+    let result=calculateMatch(getKnockoutResult(r,m));
+    if(result.setsA>=3) return matchTeams(r,m)[0];
+    if(result.setsB>=3) return matchTeams(r,m)[1];
+    return null;
+}
+
+function matchTeams(r,m) {
+    let ranking=calculateStandings();
+
+    if(r===0) {
+        return [
+            ranking[m]?.name || "1º lugar",
+            ranking[7-m]?.name || "8º lugar"
+        ];
+    }
+
+    if(r===1) {
+        let pairs=[[0,1],[2,3]];
+        let source=pairs[m] || [0,1];
+        return [
+            getKnockoutWinner(0,source[0]) || "Vencedor QF "+(source[0]+1),
+            getKnockoutWinner(0,source[1]) || "Vencedor QF "+(source[1]+1)
+        ];
+    }
+
+    return [
+        getKnockoutWinner(1,0) || "Vencedor SF 1",
+        getKnockoutWinner(1,1) || "Vencedor SF 2"
+    ];
+}
+
+function saveKnockout(r,m,s,side,value) {
+    let id=knockoutId(r,m);
+    if(!knockoutScores[id]) {
+        knockoutScores[id]=Array.from({length:5},()=>["",""]);
+    }
+
+    knockoutScores[id][s][side]=value;
+    localStorage.setItem("volleyKnockout",JSON.stringify(knockoutScores));
+    renderBracket();
+}
+
+function renderBracket() {
+    let html=`<div class="bracket">`;
+
+    for(let r=0;r<3;r++) {
+        let count=r===0?4:r===1?2:1;
+        html+=`<div class="bracket-column"><h3>${knockoutNames[r]}</h3>`;
+
+        for(let m=0;m<count;m++) {
+            let [a,b]=matchTeams(r,m);
+            let result=getKnockoutResult(r,m);
+            let stats=calculateMatch(result);
+            let winner=getKnockoutWinner(r,m);
+
+            html+=`
+            <div class="bracket-match">
+                <strong>${a}</strong>
+                <div class="team-row">
+                    <span></span>
+                    ${[0,1,2,3,4].map(s=>`
+                    <input type="number" min="0" placeholder="${s+1}"
+                    value="${result[s][0]}"
+                    aria-label="Set ${s+1}, ${a}"
+                    ${a.startsWith("Vencedor")?"disabled":""}
+                    oninput="saveKnockout(${r},${m},${s},0,this.value)">
+                    `).join("")}
+                </div>
+                <strong>${b}</strong>
+                <div class="team-row">
+                    <span></span>
+                    ${[0,1,2,3,4].map(s=>`
+                    <input type="number" min="0" placeholder="${s+1}"
+                    value="${result[s][1]}"
+                    aria-label="Set ${s+1}, ${b}"
+                    ${b.startsWith("Vencedor")?"disabled":""}
+                    oninput="saveKnockout(${r},${m},${s},1,this.value)">
+                    `).join("")}
+                </div>
+                <p class="muted">Placar: ${stats.setsA} × ${stats.setsB}</p>
+                ${winner?`<p class="match-result">Classificado: ${winner}</p>`:""}
+            </div>`;
+        }
+        html+="</div>";
+    }
+
+    html+="</div>";
+
+    let champion=getKnockoutWinner(2,0);
+    if(champion) html+=`<div class="champion">🏆 CAMPEÃO: ${champion}</div>`;
+
+    document.getElementById("bracket").innerHTML=html;
+}
+
+function exportData() {
+    let data={scores,knockoutScores};
+    let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    let a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="resultados-campeonato.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+function importData(event) {
+    let file=event.target.files[0];
+    if(!file) return;
+    let reader=new FileReader();
+
+    reader.onload=()=>{
+        try {
+            let data=JSON.parse(reader.result);
+            scores=data.scores || {};
+            knockoutScores=data.knockoutScores || {};
+            localStorage.setItem("volleyScores",JSON.stringify(scores));
+            localStorage.setItem("volleyKnockout",JSON.stringify(knockoutScores));
+            renderAll();
+            alert("Resultados importados!");
+        } catch(e) {
+            alert("Arquivo inválido.");
+        }
+    };
+
+    reader.readAsText(file);
+}
+
+function resetAll() {
+    if(!confirm("Deseja apagar TODOS os resultados?")) return;
+    scores={};
+    knockoutScores={};
+    localStorage.removeItem("volleyScores");
+    localStorage.removeItem("volleyKnockout");
+    renderAll();
+}
+
+function renderAll() {
+    renderRounds();
+    renderMatches();
+    renderStandings();
+    renderBracket();
+}
+
+renderAll();
+</script>
+
+</body>
+</html>
